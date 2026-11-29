@@ -224,52 +224,67 @@ find_package(nlohmann_json REQUIRED)
 
 # OpenSSL from MSYS2 ucrt64 (with GitHub Actions paths)
 if(WIN32)
-    set(OPENSSL_ROOT_DIR "/c/msys64/ucrt64" CACHE PATH "OpenSSL root dir")
-    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/mingw64")
-    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
-    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
-    # Also add include/lib paths explicitly
-    set(OPENSSL_INCLUDE_DIR "/c/msys64/ucrt64/include" CACHE PATH "OpenSSL include dir")
-    set(OPENSSL_CRYPTO_LIBRARY "/c/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
-    set(OPENSSL_SSL_LIBRARY "/c/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
-    # Also try GitHub Actions paths
-    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
-    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
-    # Explicitly set the crypto library path for GitHub Actions
-    if(EXISTS "D:/a/_temp/msys64/ucrt64/lib/libcrypto.dll.a")
-        set(OPENSSL_CRYPTO_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
-        set(OPENSSL_SSL_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
-    elseif(EXISTS "C:/msys64/ucrt64/lib/libcrypto.dll.a")
-        set(OPENSSL_CRYPTO_LIBRARY "C:/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
-        set(OPENSSL_SSL_LIBRARY "C:/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
+    # Manually find OpenSSL components to avoid FindOpenSSL issues
+    find_path(OPENSSL_INCLUDE_DIR
+        NAMES openssl/ssl.h
+        PATHS
+            /c/msys64/ucrt64/include
+            D:/a/_temp/msys64/ucrt64/include
+            C:/msys64/ucrt64/include
+            /c/msys64/ucrt64/include
+            D:/a/_temp/msys64/ucrt64/include
+            C:/msys64/ucrt64/include
+    )
+
+    find_library(OPENSSL_CRYPTO_LIBRARY
+        NAMES crypto libcrypto
+        PATHS
+            /c/msys64/ucrt64/lib
+            D:/a/_temp/msys64/ucrt64/lib
+            C:/msys64/ucrt64/lib
+            /c/msys64/mingw64/lib
+            D:/a/_temp/msys64/mingw64/lib
+            C:/msys64/mingw64/lib
+    )
+
+    find_library(OPENSSL_SSL_LIBRARY
+        NAMES ssl libssl
+        PATHS
+            /c/msys64/ucrt64/lib
+            D:/a/_temp/msys64/ucrt64/lib
+            C:/msys64/ucrt64/lib
+            /c/msys64/mingw64/lib
+            D:/a/_temp/msys64/mingw64/lib
+            C:/msys64/mingw64/lib
+    )
+
+    if(OPENSSL_INCLUDE_DIR AND OPENSSL_CRYPTO_LIBRARY AND OPENSSL_SSL_LIBRARY)
+        set(OPENSSL_FOUND TRUE)
+        set(OPENSSL_LIBRARIES ${OPENSSL_CRYPTO_LIBRARY} ${OPENSSL_SSL_LIBRARY})
+        set(OPENSSL_INCLUDE_DIRS ${OPENSSL_INCLUDE_DIR})
+
+        if(NOT TARGET OpenSSL::SSL)
+            add_library(OpenSSL::SSL INTERFACE IMPORTED)
+            set_target_properties(OpenSSL::SSL PROPERTIES
+                INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_INCLUDE_DIR}"
+                INTERFACE_LINK_LIBRARIES "${OPENSSL_SSL_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY}"
+            )
+        endif()
+        if(NOT TARGET OpenSSL::Crypto)
+            add_library(OpenSSL::Crypto INTERFACE IMPORTED)
+            set_target_properties(OpenSSL::Crypto PROPERTIES
+                INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_INCLUDE_DIR}"
+                INTERFACE_LINK_LIBRARIES "${OPENSSL_CRYPTO_LIBRARY}"
+            )
+        endif()
+
+        message(STATUS "Found OpenSSL: ${OPENSSL_INCLUDE_DIR}")
+    else()
+        message(FATAL_ERROR "Could not find OpenSSL components. Include: ${OPENSSL_INCLUDE_DIR}, Crypto: ${OPENSSL_CRYPTO_LIBRARY}, SSL: ${OPENSSL_SSL_LIBRARY}")
     endif()
-    # Also try alternative library names (static libraries)
-    if(EXISTS "D:/a/_temp/msys64/ucrt64/lib/libcrypto.a")
-        set(OPENSSL_CRYPTO_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libcrypto.a" CACHE FILEPATH "OpenSSL crypto library")
-    elseif(EXISTS "C:/msys64/ucrt64/lib/libcrypto.a")
-        set(OPENSSL_CRYPTO_LIBRARY "C:/msys64/ucrt64/lib/libcrypto.a" CACHE FILEPATH "OpenSSL crypto library")
-    endif()
-    if(EXISTS "D:/a/_temp/msys64/ucrt64/lib/libssl.a")
-        set(OPENSSL_SSL_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libssl.a" CACHE FILEPATH "OpenSSL ssl library")
-    elseif(EXISTS "C:/msys64/ucrt64/lib/libssl.a")
-        set(OPENSSL_SSL_LIBRARY "C:/msys64/ucrt64/lib/libssl.a" CACHE FILEPATH "OpenSSL ssl library")
-    endif()
-    # Also add library paths to CMAKE_LIBRARY_PATH
-    list(APPEND CMAKE_LIBRARY_PATH "/c/msys64/ucrt64/lib")
-    list(APPEND CMAKE_LIBRARY_PATH "D:/a/_temp/msys64/ucrt64/lib")
-    list(APPEND CMAKE_LIBRARY_PATH "C:/msys64/ucrt64/lib")
-    list(APPEND CMAKE_LIBRARY_PATH "/c/msys64/mingw64/lib")
-    list(APPEND CMAKE_LIBRARY_PATH "D:/a/_temp/msys64/mingw64/lib")
-    list(APPEND CMAKE_LIBRARY_PATH "C:/msys64/mingw64/lib")
 else()
-    set(OPENSSL_ROOT_DIR /c/msys64/ucrt64 CACHE PATH "OpenSSL root dir")
+    find_package(OpenSSL REQUIRED)
 endif()
-find_package(OpenSSL REQUIRED)
 find_package(LZ4)
 
 # Add Windows system libraries for missing symbols
