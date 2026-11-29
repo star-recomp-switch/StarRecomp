@@ -91,19 +91,88 @@ User Game Files (ExeFS/RomFS + prod.keys)
 - [ARCHITECTURE.md](ARCHITECTURE.md) - Technical architecture (WIP)
 - [LEGAL.md](LEGAL.md) - Legal policy and provenance requirements
 
-## Building (Future)
+## Building
+
+### Quick Start (Recommended)
 ```bash
-# Prerequisites: CMake, Zig cc or MSVC/Clang, Vulkan SDK, SDL3 dev
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+# Linux/macOS/WSL
+./build.sh
+
+# Windows (in MSYS2 UCRT64 terminal)
+build.bat
 ```
 
-## Usage (Future)
+### Manual Build
 ```bash
-# User provides their own game files
-kirbyrecomp-gen --exefs path/to/ExeFS --romfs path/to/RomFS --keys path/to/prod.keys
-# Outputs native Windows executable
+# Initialize submodules
+git submodule update --init --recursive
+
+# Configure
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+# Build
+ninja -C build
 ```
+
+### Prerequisites
+
+**Windows (MSYS2 UCRT64):**
+```bash
+pacman -S mingw-w64-ucrt-x86_64-clang \
+          mingw-w64-ucrt-x86_64-cmake \
+          mingw-w64-ucrt-x86_64-ninja \
+          mingw-w64-ucrt-x86_64-SDL2 \
+          mingw-w64-ucrt-x86_64-vulkan-headers \
+          mingw-w64-ucrt-x86_64-vulkan-loader \
+          mingw-w64-ucrt-x86_64-vulkan-memory-allocator \
+          mingw-w64-ucrt-x86_64-opus \
+          mingw-w64-ucrt-x86_64-ffmpeg \
+          mingw-w64-ucrt-x86_64-zstd \
+          mingw-w64-ucrt-x86_64-capstone \
+          mingw-w64-ucrt-x86_64-nlohmann-json \
+          mingw-w64-ucrt-x86_64-openssl \
+          mingw-w64-ucrt-x86_64-lz4 \
+          git python3 unzip
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt-get update
+sudo apt-get install -y \
+    build-essential cmake ninja-build clang \
+    libsdl3-dev libvulkan-dev \
+    libopus-dev \
+    libavcodec-dev libavformat-dev libavfilter-dev libavutil-dev \
+    libswresample-dev libswscale-dev \
+    libzstd-dev libcapstone-dev nlohmann-json3-dev \
+    libssl-dev liblz4-dev \
+    git python3
+```
+
+## Usage
+
+### 1. Run the Generator
+```bash
+# Auto-detect common paths
+./build/bin/kirbyrecomp_gen --auto
+
+# Or specify paths manually
+./build/bin/kirbyrecomp_gen \
+    --exefs /path/to/ExeFS \
+    --romfs /path/to/RomFS \
+    --keys /path/to/prod.keys \
+    --output /path/to/output
+```
+
+### 2. Build the Generated Code
+```bash
+cd /path/to/output
+mkdir build && cd build
+cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DKIRBYRECOMP_RUNTIME_DIR=../../kirbyrecomp-runtime ..
+ninja
+```
+
+This produces `kirbyrecomp_game.exe` (Windows) or `kirbyrecomp_game` (Linux).
 
 ## References
 - [SwitchRecomp](https://github.com/kaiyao7/SwitchRecomp) - Core recompilation framework
