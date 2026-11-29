@@ -51,7 +51,7 @@ enum class SpvOp : uint16_t {
     OpTypeStruct            = 30,
     OpTypeOpaque            = 31,
     OpTypePointer           = 32,
-    OpTypeFunction          = 33,
+    OpTypeFunction          = 53,
     OpTypeEvent             = 34,
     OpTypeDeviceEvent       = 35,
     OpTypeReserveId         = 36,
