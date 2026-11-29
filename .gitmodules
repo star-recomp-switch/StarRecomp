@@ -13,3 +13,6 @@
 [submodule "vendor/lz4"]
 	path = vendor/lz4
 	url = https://github.com/lz4/lz4.git
+[submodule "src/gui/imgui_src"]
+	path = src/gui/imgui_src
+	url = https://github.com/ocornut/imgui.git
