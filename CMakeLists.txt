@@ -187,8 +187,8 @@ else()
 endif()
 
 # Use wrapper for Vulkan (mingw64 provides Vulkan::Loader, we need Vulkan::Vulkan)
-# Use explicit path to avoid module path issues in MSYS2
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/FindVulkanWrapper.cmake")
+# Use module name (without .cmake) since cmake/ is in CMAKE_MODULE_PATH
+include(FindVulkanWrapper)
 
 # Include vendor/switchrecomp (has its own CMakeLists.txt) - sets SR_INCLUDE_DIR
 # Do this AFTER find_package to avoid its internal find_package calls interfering
