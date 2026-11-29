@@ -173,12 +173,10 @@ if(DEFINED ENV{VCPKG_ROOT})
   set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "vcpkg toolchain")
 endif()
 
-# Include vendor/switchrecomp (has its own CMakeLists.txt) - sets SR_INCLUDE_DIR
-# Do this BEFORE find_package to ensure our -I options come first
-add_subdirectory(vendor/switchrecomp)
-
-# Find required dependencies via vcpkg / system packages
+# Find required dependencies via vcpkg / system packages FIRST
+# (before vendor subdirectories which may have their own find_package calls)
 find_package(Capstone REQUIRED)
+
 # Use SDL2 on Windows (SDL3 not yet in MSYS2 UCRT64), SDL3 on Linux
 if(WIN32)
     find_package(SDL2 REQUIRED)
@@ -189,15 +187,12 @@ else()
 endif()
 
 # Use wrapper for Vulkan (mingw64 provides Vulkan::Loader, we need Vulkan::Vulkan)
+# Use module name (without .cmake) since cmake/ is in CMAKE_MODULE_PATH
 include(FindVulkanWrapper)
 
-# Add vendor subdirectories if they exist (submodules should be initialized)
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/lz4/CMakeLists.txt")
-    add_subdirectory(vendor/lz4)
-endif()
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/opus/CMakeLists.txt")
-    add_subdirectory(vendor/opus)
-endif()
+# Include vendor/switchrecomp (has its own CMakeLists.txt) - sets SR_INCLUDE_DIR
+# Do this AFTER find_package to avoid its internal find_package calls interfering
+add_subdirectory(vendor/switchrecomp)
 
 # VMA: try to find system package, fall back to FetchContent
 find_package(VMA QUIET)
@@ -213,15 +208,84 @@ if(NOT VMA_FOUND)
 endif()
 
 # opus is now built from vendor/opus
+# Add GitHub Actions MSYS2 paths for FFmpeg
+if(WIN32)
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
+endif()
 find_package(FFmpeg REQUIRED)
 
 # nlohmann_json from MSYS2 ucrt64
 set(nlohmann_json_DIR /c/msys64/ucrt64/lib/cmake/nlohmann_json CACHE PATH "nlohmann_json cmake dir")
 find_package(nlohmann_json REQUIRED)
 
-# OpenSSL from MSYS2 ucrt64
-set(OPENSSL_ROOT_DIR /c/msys64/ucrt64 CACHE PATH "OpenSSL root dir")
-find_package(OpenSSL REQUIRED)
+# OpenSSL from MSYS2 ucrt64 (with GitHub Actions paths)
+if(WIN32)
+    # Manually find OpenSSL components to avoid FindOpenSSL issues
+    find_path(OPENSSL_INCLUDE_DIR
+        NAMES openssl/ssl.h
+        PATHS
+            /c/msys64/ucrt64/include
+            D:/a/_temp/msys64/ucrt64/include
+            C:/msys64/ucrt64/include
+            /c/msys64/ucrt64/include
+            D:/a/_temp/msys64/ucrt64/include
+            C:/msys64/ucrt64/include
+    )
+
+    find_library(OPENSSL_CRYPTO_LIBRARY
+        NAMES crypto libcrypto
+        PATHS
+            /c/msys64/ucrt64/lib
+            D:/a/_temp/msys64/ucrt64/lib
+            C:/msys64/ucrt64/lib
+            /c/msys64/mingw64/lib
+            D:/a/_temp/msys64/mingw64/lib
+            C:/msys64/mingw64/lib
+    )
+
+    find_library(OPENSSL_SSL_LIBRARY
+        NAMES ssl libssl
+        PATHS
+            /c/msys64/ucrt64/lib
+            D:/a/_temp/msys64/ucrt64/lib
+            C:/msys64/ucrt64/lib
+            /c/msys64/mingw64/lib
+            D:/a/_temp/msys64/mingw64/lib
+            C:/msys64/mingw64/lib
+    )
+
+    if(OPENSSL_INCLUDE_DIR AND OPENSSL_CRYPTO_LIBRARY AND OPENSSL_SSL_LIBRARY)
+        set(OPENSSL_FOUND TRUE)
+        set(OPENSSL_LIBRARIES ${OPENSSL_CRYPTO_LIBRARY} ${OPENSSL_SSL_LIBRARY})
+        set(OPENSSL_INCLUDE_DIRS ${OPENSSL_INCLUDE_DIR})
+
+        if(NOT TARGET OpenSSL::SSL)
+            add_library(OpenSSL::SSL INTERFACE IMPORTED)
+            set_target_properties(OpenSSL::SSL PROPERTIES
+                INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_INCLUDE_DIR}"
+                INTERFACE_LINK_LIBRARIES "${OPENSSL_SSL_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY}"
+            )
+        endif()
+        if(NOT TARGET OpenSSL::Crypto)
+            add_library(OpenSSL::Crypto INTERFACE IMPORTED)
+            set_target_properties(OpenSSL::Crypto PROPERTIES
+                INTERFACE_INCLUDE_DIRECTORIES "${OPENSSL_INCLUDE_DIR}"
+                INTERFACE_LINK_LIBRARIES "${OPENSSL_CRYPTO_LIBRARY}"
+            )
+        endif()
+
+        message(STATUS "Found OpenSSL: ${OPENSSL_INCLUDE_DIR}")
+    else()
+        message(FATAL_ERROR "Could not find OpenSSL components. Include: ${OPENSSL_INCLUDE_DIR}, Crypto: ${OPENSSL_CRYPTO_LIBRARY}, SSL: ${OPENSSL_SSL_LIBRARY}")
+    endif()
+else()
+    find_package(OpenSSL REQUIRED)
+endif()
 find_package(LZ4)
 
 # Add Windows system libraries for missing symbols
