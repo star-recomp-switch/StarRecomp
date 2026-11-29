@@ -21,7 +21,7 @@ target_link_libraries(kirbyrecomp_hle PUBLIC
     kirbyrecomp_kfl
     kirbyrecomp_nvn
     Vulkan::Vulkan
-    SDL3::SDL3
+    ${SDL_LIBRARY}
     Opus::opus
 )
 

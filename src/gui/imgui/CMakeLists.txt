@@ -33,9 +33,9 @@ target_include_directories(imgui PUBLIC
 
 target_compile_features(imgui PUBLIC cxx_std_20)
 
-# Link with SDL3 and Vulkan for backends
+# Link with SDL (2 or 3 depending on platform) and Vulkan for backends
 target_link_libraries(imgui PUBLIC
-    SDL3::SDL3
+    ${SDL_LIBRARY}
     Vulkan::Vulkan
 )
 
