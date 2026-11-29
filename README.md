@@ -1,5 +1,11 @@
 # KirbyRecomp
 
+![CI](https://github.com/star-recomp-switch/StarRecomp/workflows/CI/badge.svg)
+![Release](https://github.com/star-recomp-switch/StarRecomp/workflows/Release%20Package/badge.svg)
+![License](https://img.shields.io/badge/License-MIT%20%2F%20GPL--3.0-blue.svg)
+![C++ Standard](https://img.shields.io/badge/C%2B%2B-20-blue.svg)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey.svg)
+
 Static recompilation pipeline for **Kirby and the Forgotten Land** (Nintendo Switch) → native Windows x86-64.
 
 ## Status
@@ -101,6 +107,9 @@ User Game Files (ExeFS/RomFS + prod.keys)
 # Windows (in MSYS2 UCRT64 terminal)
 build.bat
 ```
+
+### Troubleshooting
+See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for common build and runtime issues.
 
 ### Manual Build
 ```bash
