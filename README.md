@@ -116,7 +116,7 @@ ninja -C build
 
 ### Prerequisites
 
-**Windows (MSYS2 UCRT64):**
+**Windows (MSYS2 UCRT64) (Get it from https://www.msys2.org/):**
 ```bash
 pacman -S mingw-w64-ucrt-x86_64-clang \
           mingw-w64-ucrt-x86_64-cmake \
