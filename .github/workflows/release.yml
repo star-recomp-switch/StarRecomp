@@ -25,9 +25,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Initialize submodules
-        shell: msys2 {0}
-        run: |
-          git submodule update --init --recursive
+        run: git submodule update --init --recursive
 
       - name: Install MSYS2
         uses: msys2/setup-msys2@v2
