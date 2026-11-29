@@ -213,14 +213,33 @@ if(NOT VMA_FOUND)
 endif()
 
 # opus is now built from vendor/opus
+# Add GitHub Actions MSYS2 paths for FFmpeg
+if(WIN32)
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
+endif()
 find_package(FFmpeg REQUIRED)
 
 # nlohmann_json from MSYS2 ucrt64
 set(nlohmann_json_DIR /c/msys64/ucrt64/lib/cmake/nlohmann_json CACHE PATH "nlohmann_json cmake dir")
 find_package(nlohmann_json REQUIRED)
 
-# OpenSSL from MSYS2 ucrt64
-set(OPENSSL_ROOT_DIR /c/msys64/ucrt64 CACHE PATH "OpenSSL root dir")
+# OpenSSL from MSYS2 ucrt64 (with GitHub Actions paths)
+if(WIN32)
+    set(OPENSSL_ROOT_DIR "/c/msys64/ucrt64" CACHE PATH "OpenSSL root dir")
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
+    # Also add include/lib paths explicitly
+    set(OPENSSL_INCLUDE_DIR "/c/msys64/ucrt64/include" CACHE PATH "OpenSSL include dir")
+    set(OPENSSL_CRYPTO_LIBRARY "/c/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
+else()
+    set(OPENSSL_ROOT_DIR /c/msys64/ucrt64 CACHE PATH "OpenSSL root dir")
+endif()
 find_package(OpenSSL REQUIRED)
 find_package(LZ4)
 

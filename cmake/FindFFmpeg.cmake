@@ -16,6 +16,10 @@ find_path(FFMPEG_INCLUDE_DIR
     /opt/local/include
     /c/msys64/ucrt64/include
     /c/msys64/mingw64/include
+    /usr/include/x86_64-linux-gnu
+    /usr/include/ffmpeg
+    /usr/local/include/ffmpeg
+    /usr/include/ffmpeg
     D:/a/_temp/msys64/ucrt64/include
     D:/a/_temp/msys64/mingw64/include
     C:/msys64/ucrt64/include
@@ -64,6 +68,8 @@ find_library(FFMPEG_AVFORMAT_LIBRARY
     /usr/local/lib
     /opt/homebrew/lib
     /opt/local/lib
+    /usr/lib/x86_64-linux-gnu
+    /usr/lib/aarch64-linux-gnu
   DOC "Path to FFmpeg avformat library"
 )
 

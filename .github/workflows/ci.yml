@@ -88,9 +88,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             build-essential cmake ninja-build clang \
-            libsdl3-dev libvulkan-dev libvma-dev \
-            libopus-dev libffmpeg-dev libzstd-dev \
-            libcapstone-dev nlohmann-json3-dev \
+            libsdl3-dev libvulkan-dev \
+            libopus-dev \
+            libavcodec-dev libavformat-dev libavfilter-dev libavutil-dev \
+            libswresample-dev libswscale-dev \
+            libzstd-dev libcapstone-dev nlohmann-json3-dev \
             libssl-dev liblz4-dev \
             git python3
 
