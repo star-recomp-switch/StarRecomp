@@ -248,8 +248,10 @@ uint32_t SpvBuilder::variable_with_name(uint32_t pointer_type_id, StorageClass s
 
 uint32_t SpvBuilder::function_begin(uint32_t return_type_id, uint32_t function_type_id) {
     uint32_t id = next_id_++;
+    // OpFunction: <return_type> <function_control> <function_type>
+    // Operands: [function_control, function_type_id]
     emit_with_result(static_cast<uint16_t>(SpvOp::OpFunction), return_type_id, id,
-                     {function_type_id, 0});  // Function control = 0
+                     {0, function_type_id});  // Function control = 0, then function type
     return id;
 }
 

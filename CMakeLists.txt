@@ -125,6 +125,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Set Windows subsystem to console for clang (avoids WinMain requirement) - must be set before project()
+if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+  set(CMAKE_EXE_LINKER_FLAGS_INIT "-Wl,-subsystem,console")
+endif()
+
 # C standard
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -197,8 +202,8 @@ find_package(LZ4)
 
 # Add Windows system libraries for missing symbols
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-  # SHGetValueA -> shell32, _dupenv_s -> ucrtbase
-  link_libraries(shell32 ucrtbase)
+  # SHGetValueA -> shell32
+  link_libraries(shell32)
 endif()
 
 # ASTC decoder support - TODO: Use astcenc library when network available
@@ -223,6 +228,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(vma)
 
+# ImGui - include as subdirectory (vendored)
+# We'll use the vendored ImGui source directly
+add_subdirectory(src/gui/imgui)
+
 # Include codegen library
 add_subdirectory(src/codegen)
 
@@ -246,6 +255,9 @@ add_subdirectory(src/bfres)
 
 # Include KFL (Kirby and the Forgotten Land) module loader (Milestone 8)
 add_subdirectory(src/kfl)
+
+# Include GUI frontend
+add_subdirectory(src/gui)
 
 # Generated sources directory
 file(MAKE_DIRECTORY ${KIRBYRECOMP_GENERATED_DIR})
