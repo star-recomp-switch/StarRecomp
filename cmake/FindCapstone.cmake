@@ -1,5 +1,8 @@
 # FindCapstone.cmake - Find Capstone disassembly framework
 
+# Include standard CMake module for find_package_handle_standard_args
+include(FindPackageHandleStandardArgs)
+
 find_path(CAPSTONE_INCLUDE_DIR
   NAMES capstone/capstone.h
   PATHS
