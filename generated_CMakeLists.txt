@@ -75,9 +75,17 @@ find_package(Zstd REQUIRED)
 find_package(OpenSSL REQUIRED)
 find_package(FFmpeg REQUIRED)
 
-# Generated sources
-file(GLOB GENERATED_C_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*.c")
-file(GLOB GENERATED_CPP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+# Generated sources - find all .c files in module subdirectories
+file(GLOB_RECURSE GENERATED_C_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/modules/*.c")
+file(GLOB_RECURSE GENERATED_CPP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
+
+# Add module directories to include paths
+file(GLOB MODULE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/modules/*")
+foreach(dir ${MODULE_DIRS})
+    if(IS_DIRECTORY ${dir})
+        target_include_directories(kirbyrecomp_game PRIVATE ${dir})
+    endif()
+endforeach()
 
 # Main executable
 add_executable(kirbyrecomp_game
