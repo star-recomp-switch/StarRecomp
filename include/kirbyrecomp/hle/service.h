@@ -6,6 +6,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include "kirbyrecomp/export.h"
 
 namespace kr::hle {
 
@@ -35,7 +36,7 @@ struct IpcCommand {
 };
 
 // Base service interface
-class IService {
+class KIRBYRECOMP_API IService {
 public:
     virtual ~IService() = default;
     virtual const char* get_name() const = 0;
@@ -45,7 +46,7 @@ public:
 };
 
 // Session represents a client connection to a service
-struct Session {
+struct KIRBYRECOMP_API Session {
     uint64_t session_id;
     IService* service;
     void* user_data;
@@ -54,7 +55,7 @@ struct Session {
 };
 
 // Service manager (sm:) - manages service registration and lookup
-class ServiceManager {
+class KIRBYRECOMP_API ServiceManager {
 public:
     static ServiceManager& instance();
 
@@ -79,7 +80,7 @@ private:
 };
 
 // Service factory for creating built-in services
-class ServiceFactory {
+class KIRBYRECOMP_API ServiceFactory {
 public:
     static Result create_builtin_services(ServiceManager& sm);
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "kirbyrecomp/types.h"
+#include "kirbyrecomp/export.h"
 
 namespace kr {
 
@@ -59,41 +60,41 @@ struct SrMemory {
 // Runtime helper functions (implemented in runtime.cpp)
 
 // Load 64-bit value from guest memory
-u64 sr_ldr64(SrCpuState* cpu, SrMemory* mem, u64 addr);
+KIRBYRECOMP_API u64 sr_ldr64(SrCpuState* cpu, SrMemory* mem, u64 addr);
 
 // Store 64-bit value to guest memory
-void sr_str64(SrCpuState* cpu, SrMemory* mem, u64 addr, u64 value);
+KIRBYRECOMP_API void sr_str64(SrCpuState* cpu, SrMemory* mem, u64 addr, u64 value);
 
 // Call a guest function at the given address
-void sr_rt_call(SrCpuState* cpu, u64 target);
+KIRBYRECOMP_API void sr_rt_call(SrCpuState* cpu, u64 target);
 
 // Handle SVC (supervisor call)
-void sr_rt_handle_svc(SrCpuState* cpu, u32 svc_id);
+KIRBYRECOMP_API void sr_rt_handle_svc(SrCpuState* cpu, u32 svc_id);
 
 // Convert guest address to host pointer
 // Returns nullptr on fault
-void* sr_rt_guest_to_host(SrCpuState* cpu, u64 addr, u64 size, int write);
+KIRBYRECOMP_API void* sr_rt_guest_to_host(SrCpuState* cpu, u64 addr, u64 size, int write);
 
 // Initialize CPU state
-void sr_cpu_init(SrCpuState* cpu);
+KIRBYRECOMP_API void sr_cpu_init(SrCpuState* cpu);
 
 // Initialize memory
-bool sr_memory_init(SrMemory* mem, void* base, u64 size);
+KIRBYRECOMP_API bool sr_memory_init(SrMemory* mem, void* base, u64 size);
 
 // Reset CPU state to initial values
-void sr_cpu_reset(SrCpuState* cpu);
+KIRBYRECOMP_API void sr_cpu_reset(SrCpuState* cpu);
 
 // Execute a function by address
 // Returns the return value in X0
-u64 sr_cpu_execute(SrCpuState* cpu, SrMemory* mem, u64 entry_point);
+KIRBYRECOMP_API u64 sr_cpu_execute(SrCpuState* cpu, SrMemory* mem, u64 entry_point);
 
 // Thread SVC handling
 // Dispatch a thread-related SVC (CreateThread, WaitSynchronization, etc.)
 // Returns true if the SVC was handled, false otherwise
-bool sr_rt_dispatch_thread_svc(SrCpuState* cpu, u32 svc_id);
+KIRBYRECOMP_API bool sr_rt_dispatch_thread_svc(SrCpuState* cpu, u32 svc_id);
 
 // Thread-local storage for CPU state
-void sr_thread_set_cpu_state(SrCpuState* cpu);
-SrCpuState* sr_thread_get_cpu_state();
+KIRBYRECOMP_API void sr_thread_set_cpu_state(SrCpuState* cpu);
+KIRBYRECOMP_API SrCpuState* sr_thread_get_cpu_state();
 
 } // namespace kr
