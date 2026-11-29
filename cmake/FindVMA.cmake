@@ -1,7 +1,6 @@
 # FindVMA.cmake - Find Vulkan Memory Allocator (VMA)
 # VMA is a header-only library, so we just need to find the headers
 
-# Include standard CMake module for find_package_handle_standard_args
 include(FindPackageHandleStandardArgs)
 
 # Check local vendor directory first
@@ -18,6 +17,12 @@ find_path(VMA_INCLUDE_DIR
     /usr/local/include
     /opt/homebrew/include
     /opt/local/include
+    /c/msys64/ucrt64/include
+    /c/msys64/mingw64/include
+    D:/a/_temp/msys64/ucrt64/include
+    D:/a/_temp/msys64/mingw64/include
+    C:/msys64/ucrt64/include
+    C:/msys64/mingw64/include
   DOC "Path to VMA include directory"
 )
 
