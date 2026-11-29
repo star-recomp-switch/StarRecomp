@@ -1,0 +1,130 @@
+name: Release Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BUILD_TYPE: Release
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >
+            mingw-w64-ucrt-x86_64-clang
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-SDL3
+            mingw-w64-ucrt-x86_64-vulkan-headers
+            mingw-w64-ucrt-x86_64-vulkan-loader
+            mingw-w64-ucrt-x86_64-vma
+            mingw-w64-ucrt-x86_64-opus
+            mingw-w64-ucrt-x86_64-ffmpeg
+            mingw-w64-ucrt-x86_64-zstd
+            mingw-w64-ucrt-x86_64-capstone
+            mingw-w64-ucrt-x86_64-nlohmann-json
+            mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-lz4
+            git
+            python3
+            unzip
+
+      - name: Configure CMake
+        shell: msys2 {0}
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_MAKE_PROGRAM=ninja
+
+      - name: Build all targets
+        shell: msys2 {0}
+        run: |
+          ninja -C build kirbyrecomp_gen kirbyrecomp_release_package
+
+      - name: Create release package
+        shell: msys2 {0}
+        run: |
+          ninja -C build kirbyrecomp_release_zip
+
+      - name: Upload release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: kirbyrecomp-windows
+          path: build/kirbyrecomp-*.tar.gz
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: build/kirbyrecomp-*.tar.gz
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build clang \
+            libsdl3-dev libvulkan-dev libvma-dev \
+            libopus-dev libffmpeg-dev libzstd-dev \
+            libcapstone-dev nlohmann-json3-dev \
+            libssl-dev liblz4-dev \
+            git python3
+
+      - name: Configure CMake
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++
+
+      - name: Build all targets
+        run: |
+          ninja -C build kirbyrecomp_gen kirbyrecomp_release_package
+
+      - name: Create release package
+        run: |
+          ninja -C build kirbyrecomp_release_zip
+
+      - name: Upload release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: kirbyrecomp-linux
+          path: build/kirbyrecomp-*.tar.gz
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: build/kirbyrecomp-*.tar.gz
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

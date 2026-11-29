@@ -203,6 +203,7 @@ find_package(LZ4)
 # Add Windows system libraries for missing symbols
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   # SHGetValueA -> shell32
+  # ucrtbase is added per-target AFTER static libraries to avoid strtod conflicts
   link_libraries(shell32)
 endif()
 
@@ -235,7 +236,7 @@ add_subdirectory(src/gui/imgui)
 # Include codegen library
 add_subdirectory(src/codegen)
 
-# Include runtime library
+# Include runtime library (static, for internal use)
 add_subdirectory(src/rt)
 
 # Include NSO parser
@@ -274,6 +275,9 @@ add_subdirectory(src/gen)
 # add_subdirectory(tests/golden)
 
 # Note: kirbyrecomp_game target will be added when src/game is implemented
+
+# Release packaging (must be last so all library targets are defined)
+add_subdirectory(src/runtime)
 
 # ---------------------------------------------------------------------------
 # Installation (optional)

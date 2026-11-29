@@ -28,6 +28,8 @@ target_include_directories(kirbyrecomp_gui PRIVATE
     ${imgui_SOURCE_DIR}/backends
 )
 
+# Link project libraries first - no ucrtbase to avoid strtod conflicts
+# Static libraries provide their own strtod
 target_link_libraries(kirbyrecomp_gui PRIVATE
     kirbyrecomp_gen_lib
     kirbyrecomp_nvn
@@ -39,9 +41,6 @@ target_link_libraries(kirbyrecomp_gui PRIVATE
     nlohmann_json::nlohmann_json
     shell32
 )
-
-# ucrtbase is linked automatically by clang on Windows; don't add it explicitly to avoid strtod conflicts
-# target_link_libraries(kirbyrecomp_gui PRIVATE ucrtbase)
 
 # Set Windows subsystem to console and entry point (clang on Windows)
 if(WIN32)
