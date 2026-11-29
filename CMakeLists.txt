@@ -173,6 +173,21 @@ if(DEFINED ENV{VCPKG_ROOT})
   set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "vcpkg toolchain")
 endif()
 
+# Add MSYS2 paths to CMAKE_PREFIX_PATH for find_package (Windows)
+if(WIN32)
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
+endif()
+
+# vcpkg toolchain detection (optional, for find_package)
+if(DEFINED ENV{VCPKG_ROOT})
+  set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "vcpkg toolchain")
+endif()
+
 # Find required dependencies via vcpkg / system packages FIRST
 # (before vendor subdirectories which may have their own find_package calls)
 find_package(Capstone REQUIRED)
@@ -208,15 +223,6 @@ if(NOT VMA_FOUND)
 endif()
 
 # opus is now built from vendor/opus
-# Add GitHub Actions MSYS2 paths for FFmpeg
-if(WIN32)
-    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
-    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/mingw64")
-    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
-    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
-endif()
 find_package(FFmpeg REQUIRED)
 
 # nlohmann_json from MSYS2 ucrt64
