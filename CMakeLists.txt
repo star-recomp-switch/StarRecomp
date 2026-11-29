@@ -234,9 +234,21 @@ if(WIN32)
     list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
     list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
     list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
-    # Also add include/lib paths explicitly
+    # Also add include/lib paths explicitly - try multiple paths for GitHub Actions
     set(OPENSSL_INCLUDE_DIR "/c/msys64/ucrt64/include" CACHE PATH "OpenSSL include dir")
     set(OPENSSL_CRYPTO_LIBRARY "/c/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
+    set(OPENSSL_SSL_LIBRARY "/c/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
+    # Also try GitHub Actions paths
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
+    # Explicitly set the crypto library path for GitHub Actions
+    if(EXISTS "D:/a/_temp/msys64/ucrt64/lib/libcrypto.dll.a")
+        set(OPENSSL_CRYPTO_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
+        set(OPENSSL_SSL_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
+    elseif(EXISTS "C:/msys64/ucrt64/lib/libcrypto.dll.a")
+        set(OPENSSL_CRYPTO_LIBRARY "C:/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
+        set(OPENSSL_SSL_LIBRARY "C:/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
+    endif()
 else()
     set(OPENSSL_ROOT_DIR /c/msys64/ucrt64 CACHE PATH "OpenSSL root dir")
 endif()
