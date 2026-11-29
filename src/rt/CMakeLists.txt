@@ -22,7 +22,7 @@ target_link_libraries(kirbyrecomp_rt PUBLIC
     kirbyrecomp_codegen
     sr_runtime
     sr_common
-    SDL3::SDL3
+    ${SDL_LIBRARY}
     Vulkan::Vulkan
     VMA::VMA
     Opus::opus

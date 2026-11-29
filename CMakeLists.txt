@@ -179,7 +179,14 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # Find required dependencies via vcpkg / system packages
 find_package(Capstone REQUIRED)
-find_package(SDL3 REQUIRED)
+# Use SDL2 on Windows (SDL3 not yet in MSYS2 UCRT64), SDL3 on Linux
+if(WIN32)
+    find_package(SDL2 REQUIRED)
+    set(SDL_LIBRARY SDL2::SDL2)
+else()
+    find_package(SDL3 REQUIRED)
+    set(SDL_LIBRARY SDL3::SDL3)
+endif()
 
 # Use wrapper for Vulkan (mingw64 provides Vulkan::Loader, we need Vulkan::Vulkan)
 include(FindVulkanWrapper)
@@ -187,7 +194,19 @@ include(FindVulkanWrapper)
 add_subdirectory(vendor/lz4)
 add_subdirectory(vendor/opus)
 
-find_package(VMA REQUIRED)
+# VMA: try to find system package, fall back to FetchContent
+find_package(VMA QUIET)
+if(NOT VMA_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(
+        vma
+        GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
+        GIT_TAG v3.5.0
+        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    )
+    FetchContent_MakeAvailable(vma)
+endif()
+
 # opus is now built from vendor/opus
 find_package(FFmpeg REQUIRED)
 
@@ -218,16 +237,6 @@ endif()
 # set(ASTCENC_SHARED_LIB OFF CACHE BOOL "" FORCE)
 # set(ASTCENC_STATIC_LIB ON CACHE BOOL "" FORCE)
 # FetchContent_MakeAvailable(astcenc)
-
-# VMA (Vulkan Memory Allocator) - fetch from GitHub
-include(FetchContent)
-FetchContent_Declare(
-    vma
-    GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
-    GIT_TAG v3.5.0
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-)
-FetchContent_MakeAvailable(vma)
 
 # ImGui - include as subdirectory (vendored)
 # We'll use the vendored ImGui source directly

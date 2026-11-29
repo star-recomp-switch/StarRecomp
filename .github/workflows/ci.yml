@@ -20,6 +20,12 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Initialize submodules
+        shell: msys2 {0}
+        run: |
+          git submodule update --init --recursive
 
       - name: Install MSYS2
         uses: msys2/setup-msys2@v2
@@ -73,6 +79,11 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Initialize submodules
+        run: |
+          git submodule update --init --recursive
 
       - name: Install dependencies
         run: |

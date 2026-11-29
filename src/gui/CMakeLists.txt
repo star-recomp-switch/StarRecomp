@@ -35,7 +35,7 @@ target_link_libraries(kirbyrecomp_gui PRIVATE
     kirbyrecomp_nvn
     kirbyrecomp_shader
     kirbyrecomp_bfres
-    SDL3::SDL3
+    ${SDL_LIBRARY}
     Vulkan::Vulkan
     imgui
     nlohmann_json::nlohmann_json
