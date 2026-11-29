@@ -165,17 +165,17 @@ endfunction()
 # Define version macro from project version
 add_compile_definitions(KIRBYRECOMP_VERSION="${PROJECT_VERSION}")
 
-# Include vendor/switchrecomp (has its own CMakeLists.txt) - sets SR_INCLUDE_DIR
-# Do this BEFORE find_package to ensure our -I options come first
-add_subdirectory(vendor/switchrecomp)
+# Add custom CMake module path FIRST (before any find_package/include)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # vcpkg toolchain detection (optional, for find_package)
 if(DEFINED ENV{VCPKG_ROOT})
   set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "vcpkg toolchain")
 endif()
 
-# Add custom CMake module path
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+# Include vendor/switchrecomp (has its own CMakeLists.txt) - sets SR_INCLUDE_DIR
+# Do this BEFORE find_package to ensure our -I options come first
+add_subdirectory(vendor/switchrecomp)
 
 # Find required dependencies via vcpkg / system packages
 find_package(Capstone REQUIRED)
@@ -191,8 +191,13 @@ endif()
 # Use wrapper for Vulkan (mingw64 provides Vulkan::Loader, we need Vulkan::Vulkan)
 include(FindVulkanWrapper)
 
-add_subdirectory(vendor/lz4)
-add_subdirectory(vendor/opus)
+# Add vendor subdirectories if they exist (submodules should be initialized)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/lz4/CMakeLists.txt")
+    add_subdirectory(vendor/lz4)
+endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/opus/CMakeLists.txt")
+    add_subdirectory(vendor/opus)
+endif()
 
 # VMA: try to find system package, fall back to FetchContent
 find_package(VMA QUIET)
