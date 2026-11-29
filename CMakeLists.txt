@@ -173,12 +173,10 @@ if(DEFINED ENV{VCPKG_ROOT})
   set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "vcpkg toolchain")
 endif()
 
-# Include vendor/switchrecomp (has its own CMakeLists.txt) - sets SR_INCLUDE_DIR
-# Do this BEFORE find_package to ensure our -I options come first
-add_subdirectory(vendor/switchrecomp)
-
-# Find required dependencies via vcpkg / system packages
+# Find required dependencies via vcpkg / system packages FIRST
+# (before vendor subdirectories which may have their own find_package calls)
 find_package(Capstone REQUIRED)
+
 # Use SDL2 on Windows (SDL3 not yet in MSYS2 UCRT64), SDL3 on Linux
 if(WIN32)
     find_package(SDL2 REQUIRED)
@@ -191,13 +189,9 @@ endif()
 # Use wrapper for Vulkan (mingw64 provides Vulkan::Loader, we need Vulkan::Vulkan)
 include(FindVulkanWrapper)
 
-# Add vendor subdirectories if they exist (submodules should be initialized)
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/lz4/CMakeLists.txt")
-    add_subdirectory(vendor/lz4)
-endif()
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/opus/CMakeLists.txt")
-    add_subdirectory(vendor/opus)
-endif()
+# Include vendor/switchrecomp (has its own CMakeLists.txt) - sets SR_INCLUDE_DIR
+# Do this AFTER find_package to avoid its internal find_package calls interfering
+add_subdirectory(vendor/switchrecomp)
 
 # VMA: try to find system package, fall back to FetchContent
 find_package(VMA QUIET)
@@ -234,13 +228,18 @@ if(WIN32)
     list(APPEND CMAKE_PREFIX_PATH "/c/msys64/ucrt64")
     list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
     list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
-    # Also add include/lib paths explicitly - try multiple paths for GitHub Actions
+    list(APPEND CMAKE_PREFIX_PATH "/c/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
+    # Also add include/lib paths explicitly
     set(OPENSSL_INCLUDE_DIR "/c/msys64/ucrt64/include" CACHE PATH "OpenSSL include dir")
     set(OPENSSL_CRYPTO_LIBRARY "/c/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
     set(OPENSSL_SSL_LIBRARY "/c/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
     # Also try GitHub Actions paths
     list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/ucrt64")
     list(APPEND CMAKE_PREFIX_PATH "C:/msys64/ucrt64")
+    list(APPEND CMAKE_PREFIX_PATH "D:/a/_temp/msys64/mingw64")
+    list(APPEND CMAKE_PREFIX_PATH "C:/msys64/mingw64")
     # Explicitly set the crypto library path for GitHub Actions
     if(EXISTS "D:/a/_temp/msys64/ucrt64/lib/libcrypto.dll.a")
         set(OPENSSL_CRYPTO_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
@@ -249,6 +248,24 @@ if(WIN32)
         set(OPENSSL_CRYPTO_LIBRARY "C:/msys64/ucrt64/lib/libcrypto.dll.a" CACHE FILEPATH "OpenSSL crypto library")
         set(OPENSSL_SSL_LIBRARY "C:/msys64/ucrt64/lib/libssl.dll.a" CACHE FILEPATH "OpenSSL ssl library")
     endif()
+    # Also try alternative library names (static libraries)
+    if(EXISTS "D:/a/_temp/msys64/ucrt64/lib/libcrypto.a")
+        set(OPENSSL_CRYPTO_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libcrypto.a" CACHE FILEPATH "OpenSSL crypto library")
+    elseif(EXISTS "C:/msys64/ucrt64/lib/libcrypto.a")
+        set(OPENSSL_CRYPTO_LIBRARY "C:/msys64/ucrt64/lib/libcrypto.a" CACHE FILEPATH "OpenSSL crypto library")
+    endif()
+    if(EXISTS "D:/a/_temp/msys64/ucrt64/lib/libssl.a")
+        set(OPENSSL_SSL_LIBRARY "D:/a/_temp/msys64/ucrt64/lib/libssl.a" CACHE FILEPATH "OpenSSL ssl library")
+    elseif(EXISTS "C:/msys64/ucrt64/lib/libssl.a")
+        set(OPENSSL_SSL_LIBRARY "C:/msys64/ucrt64/lib/libssl.a" CACHE FILEPATH "OpenSSL ssl library")
+    endif()
+    # Also add library paths to CMAKE_LIBRARY_PATH
+    list(APPEND CMAKE_LIBRARY_PATH "/c/msys64/ucrt64/lib")
+    list(APPEND CMAKE_LIBRARY_PATH "D:/a/_temp/msys64/ucrt64/lib")
+    list(APPEND CMAKE_LIBRARY_PATH "C:/msys64/ucrt64/lib")
+    list(APPEND CMAKE_LIBRARY_PATH "/c/msys64/mingw64/lib")
+    list(APPEND CMAKE_LIBRARY_PATH "D:/a/_temp/msys64/mingw64/lib")
+    list(APPEND CMAKE_LIBRARY_PATH "C:/msys64/mingw64/lib")
 else()
     set(OPENSSL_ROOT_DIR /c/msys64/ucrt64 CACHE PATH "OpenSSL root dir")
 endif()
